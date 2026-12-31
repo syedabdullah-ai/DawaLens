@@ -1,0 +1,5 @@
+tesseract-ocr
+tesseract-ocr-eng
+espeak-ng
+ffmpeg
+fonts-dejavu-core
