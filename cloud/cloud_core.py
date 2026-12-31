@@ -2,6 +2,8 @@
 from pathlib import Path
 import sys, re, io, subprocess, shutil, wave, threading
 from urllib.parse import urlsplit
+from functools import lru_cache
+import hashlib
 
 BACKEND=Path(__file__).resolve().parents[1]/"backend"
 sys.path.insert(0,str(BACKEND))
@@ -84,18 +86,47 @@ def transcribe(data,model,language):
         segments,_=model.transcribe(samples,language=None if language=="auto" else language,task="transcribe",beam_size=3,initial_prompt="Transcribe verbatim. Keep distinct words and numbers separate." if language=="en" else None,condition_on_previous_text=False,temperature=0.0,vad_filter=False)
         text=" ".join(s.text.strip() for s in segments).strip()[:500]
     return text
-def speak_label(record):
-    if not shutil.which("espeak-ng"):raise RuntimeError("Speech executable unavailable")
-    if not safe_record(record) or not record.get("code"):raise ValueError("Exact record required")
-    # Only recorded label identity, never the search input or clinical details.
-    text="Recorded product name: "+record["name"]+". Compare the printed code and source."
-    with _lock:
-        p=subprocess.run(["espeak-ng","-v","en","-s","145","--stdout",text],capture_output=True,timeout=12,check=True)
-    if not p.stdout.startswith(b"RIFF"):raise RuntimeError("Speech unavailable")
-    r=subprocess.run(["ffmpeg","-nostdin","-loglevel","error","-i","pipe:0","-ac","1","-ar","16000","-f","s16le","pipe:1"],input=p.stdout,capture_output=True,timeout=12,check=True)
+@lru_cache(maxsize=1)
+def make_piper():
+    from huggingface_hub import hf_hub_download
+    try:
+        from piper_tts import PiperVoice
+    except ImportError:
+        from piper import PiperVoice
+    voice_path="en/en_US/ljspeech/medium/en_US-ljspeech-medium.onnx"
+    path=hf_hub_download("rhasspy/piper-voices",voice_path,revision="v1.0.0")
+    conf=hf_hub_download("rhasspy/piper-voices",voice_path+".json",revision="v1.0.0")
+    # Verify the model file published checksum (no weights are redistributed).
+    digest=hashlib.sha256(Path(path).read_bytes()).hexdigest()
+    if digest!="6f52a751e2349abe7a76735eb09dc1875298c77ea2342ffd2fef79ff81b87f22":
+        raise RuntimeError("Voice model checksum not verified")
+    return PiperVoice.load(path,config_path=conf)
+def normalize_wave(data):
+    r=subprocess.run(["ffmpeg","-nostdin","-loglevel","error","-i","pipe:0","-ac","1","-ar","16000","-f","s16le","pipe:1"],input=data,capture_output=True,timeout=12,check=True)
     if not r.stdout or len(r.stdout)>MAX_AUDIO:raise RuntimeError("Invalid speech")
     buf=io.BytesIO()
     with wave.open(buf,"wb") as w:w.setnchannels(1);w.setsampwidth(2);w.setframerate(16000);w.writeframes(r.stdout)
     return buf.getvalue()
+def synthesize_english(text, prefer_neural=True):
+    if not isinstance(text,str) or not 1<=len(text)<=180:raise ValueError("Invalid speech text")
+    # Only called with a fixed synthetic fixture or pre-approved stored-label name.
+    raw=None; engine="Piper LJSpeech medium"
+    with _lock:
+        if prefer_neural:
+            try:
+                buf=io.BytesIO()
+                with wave.open(buf,"wb") as w:make_piper().synthesize_wav(text,w)
+                raw=buf.getvalue()
+            except Exception:raw=None
+        if raw is None:
+            engine="eSpeak NG fallback"
+            if not shutil.which("espeak-ng"):raise RuntimeError("Speech executable unavailable")
+            raw=subprocess.run(["espeak-ng","-v","en","-s","140","--stdout",text],capture_output=True,timeout=12,check=True).stdout
+    if not raw.startswith(b"RIFF"):raise RuntimeError("Speech unavailable")
+    return normalize_wave(raw),engine
+def speak_label(record):
+    if not safe_record(record) or not record.get("code"):raise ValueError("Exact record required")
+    # Only recorded label identity, never the search input or clinical details.
+    return synthesize_english("Recorded product name: "+record["name"]+". Compare the printed code and source.")[0]
 def clear_allowed():
     return True
