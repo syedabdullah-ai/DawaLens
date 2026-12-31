@@ -1,16 +1,42 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="DawaLens public educational showcase. Explore fictional product label identity records, code matching and a label review workflow."><title>DawaLens · Educational label library</title><link rel="icon" href="logo.svg"><link rel="stylesheet" href="style.css"><script defer src="demo-data.js"></script><script defer src="app.js"></script></head>
-<body><header><img width="44" height="44" alt="" src="logo.svg"><strong>DawaLens</strong><button id="locale" lang="ur" type="button" aria-label="Switch interface language to Urdu">اردو</button><span id="service" role="status">PUBLIC DEMO · NO UPLOADS</span></header>
-<main><section class="hero"><div><small id="eyebrow">EDUCATIONAL PROTOTYPE / FICTIONAL RECORDS</small><h1 id="headline">Look closer at<br>the <em>label.</em></h1><p id="intro">Explore exact-code matching, ambiguous names and a label-reading workflow. This public showcase uses fictional examples, not real medicines. It never gives medical advice.</p></div>
-<div class="scene" id="scene" aria-hidden="true"><div class="stack"><div class="sheet"></div><div class="sheet"></div><div class="sheet front"><img width="46" height="46" alt="" src="logo.svg"><b>DawaLens</b><i></i><i></i><i></i><div class="bar"></div></div><div class="lens"></div></div></div></section>
-<section class="panel"><div class="demo-note"><strong id="modeTitle">Portfolio edition</strong><p id="modeText">The original Windows app has a local FastAPI catalogue, optional OCR and voice. This online version runs entirely in your browser with three fictional sample records. No camera, microphone, uploads, third-party APIs or clinical information.</p></div>
-<form id="search"><label for="term" id="searchLabel">Sample name or exact demonstration code</label><div class="row"><input id="term" list="catalogNames" dir="auto" maxlength="36" placeholder="Try Silver Kite or DEMO-001" required autocomplete="off" spellcheck="false" aria-describedby="hint"><button id="find">Search</button><button type="button" id="clear">Clear</button></div>
-<datalist id="catalogNames"><option value="Silver Kite"><option value="Amber Leaf"><option value="DEMO-001"><option value="DEMO-002"><option value="DEMO-003"></datalist><p id="hint">Use the example names or codes below only. Do not enter personal information, real medication details or medical questions.</p></form>
-<div class="chips"><span id="tryLabel">Try a sample:</span><button type="button" data-query="Silver Kite">Silver Kite</button><button type="button" data-query="DEMO-001">DEMO-001</button><button type="button" data-query="Amber Leaf">Amber Leaf</button><button type="button" data-query="DEMO-999">Unknown code</button></div>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DawaLens · Label library</title><link rel="icon" href="logo.svg"><link rel="stylesheet" href="style.css"><script defer src="browser-adapter.js"></script><script defer src="app.js"></script><script defer src="library.js"></script><script defer src="photo.js"></script></head>
+<body><header><img width="44" height="44" alt="" src="logo.svg"><strong>DawaLens</strong><button id="locale" lang="ur" type="button">اردو</button><span id="service" role="status">Loading original catalogue…</span></header>
+<main>
+<section class="hero">
+<div><small>EDUCATIONAL PROTOTYPE &nbsp; / &nbsp; PAKISTAN &amp; US</small>
+<h1>Look closer at<br>the <em>label.</em></h1>
+<p>Compare stored product codes, Pakistan DRAP listings and US DailyMed records. Educational snapshots only, not medical advice, current registration or substitutions.</p></div>
+<div class="scene" id="scene" aria-hidden="true"><div class="stack"><div class="sheet"></div><div class="sheet"></div><div class="sheet front"><img width="46" height="46" alt="" src="logo.svg"><b>DawaLens</b><i></i><i></i><i></i><div class="bar"></div></div><div class="lens"></div></div></div>
+</section>
+<section class="panel">
+<form id="search"><label for="term">Medicine name, PK registration or US NDC</label>
+<div class="row"><input id="term" list="catalogNames" dir="auto" maxlength="120" placeholder="Try Panadol or PK 101138" required autocomplete="off" spellcheck="false" aria-describedby="hint"><button id="find">Search</button><button type="button" id="clear">Clear</button></div>
+<datalist id="catalogNames"></datalist><p id="hint">Type a name to see catalogue suggestions, or enter a code. Keep personal and health details private.</p></form>
+<div class="photoTools">
+<button id="choosePhoto" type="button" aria-controls="photoPanel"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h4l2-3h6l2 3h4v15H3Z"/><circle cx="12" cy="13" r="4"/></svg><span>Scan a photo</span></button>
+<input hidden id="photoFile" type="file" accept="image/jpeg,image/png,image/webp">
+<span id="photoHint">Box or strip · English print · JPG, PNG or WebP</span></div>
+<section id="photoPanel" hidden>
+<canvas id="photoPreview" aria-label="Selected label preview"></canvas>
+<p id="privacyText">Crop out all personal details. OCR runs entirely in this browser; only model files download, not your photo.</p>
+<button id="scanPhoto">Read label locally</button> <button id="removePhoto">Remove photo</button>
+<p id="photoStatus" role="status"></p>
+<div hidden id="reviewPhoto"><label for="photoText">Detected text · check against the pack</label>
+<textarea id="photoText" rows="4" readonly></textarea>
+<div id="photoChoices"></div>
+<label for="photoEntry">Confirm one printed name or code</label>
+<input id="photoEntry" placeholder="PK 101138" maxlength="120" autocomplete="off" spellcheck="false">
+<button id="photoSearch">Confirm and search</button></div>
+</section>
+<div class="chips"><span>Try</span> <button>Valam</button><button>Panadol</button><button>Paracetamol</button><button>Advil</button><button>50580-937</button></div>
+<details><summary>Voice input</summary><p>Record up to 15 seconds of a printed label name or code, without personal information. Whisper runs in this browser; first use downloads model files. Audio is never sent to an inference server. Review the transcript manually. No automatic translation.</p>
+<label for="language">Speech</label> <select id="language"><option value="auto">Auto</option><option value="en">English</option><option value="ur">Urdu</option></select>
+<button id="mic" disabled>Start recording</button><button id="cancel" hidden>Discard</button><p id="voice" role="status"></p></details>
 <section id="result" role="status" aria-live="polite" aria-atomic="true"></section>
-<div class="photoTools"><button id="choosePhoto" type="button" aria-controls="photoPanel" aria-expanded="false"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h4l2-3h6l2 3h4v15H3Z"/><circle cx="12" cy="13" r="4"/></svg><span id="photoBtn">Inspect a fictional sample label</span></button><span id="photoHint">Illustrated label review · No real OCR or uploads</span></div>
-<section id="photoPanel" hidden><div class="sample-label"><div><span>FICTIONAL SAMPLE ONLY</span><b>SILVER KITE</b><span>DEMO-001</span><div class="bar" aria-hidden="true"></div></div><div class="sample-lens" aria-hidden="true"></div></div><p id="replayExplain">This is a synthetic illustration. Replay the stored text, inspect the exact demo code, then choose Confirm. No OCR model is running online.</p><button id="replay" type="button">Replay sample text</button><div id="reviewPhoto" hidden><label for="photoEntry" id="reviewLabel">Confirm a printed code</label><select id="photoEntry"><option value="">Choose the exact sample code</option><option value="DEMO-001">DEMO-001</option><option value="DEMO-002">DEMO-002</option></select><div class="review-text" id="photoText">SILVER KITE · DEMO-001</div><button type="button" id="photoSearch">Confirm &amp; open record</button><p id="photoStatus" role="status"></p></div><button id="removePhoto" type="button">Close sample</button></section>
-</section><details class="catalog"><summary id="catalogTitle">Sample catalogue · 3 fictional records</summary><p id="catalogDesc">Names may produce multiple candidates. A unique exact code identifies only the matching fictional record.</p><div id="codes"></div></details>
-<section class="local-info"><div><span class="local-tag">FULL LOCAL PROJECT</span><h2 id="localTitle">Explore the real implementation.</h2><p id="localDesc">The GitHub source contains the Windows FastAPI server, local catalogue retrieval, Urdu name glossary, local image OCR and optional speech components. The local models and operating-system requirements are not included in this public demo.</p></div><a class="source-button" href="https://github.com/syedabdullah-ai/DawaLens" target="_blank" rel="noopener">View source &amp; setup ↗</a></section>
-<aside><b id="emergency">For emergencies, contact local emergency services immediately.</b> <span id="disclaimer">Do not wait for a lookup. For personal questions, speak with a licensed professional. This is not a medicine identification or advice service.</span></aside>
-<footer>DawaLens / Educational portfolio demo by Syed Muhammad Abdullah · Fictional content only · No personal data collection by the app.</footer></main></body></html>
+<button id="read" hidden>Read recorded product name in English</button><audio id="player" controls hidden></audio>
+</section>
+<details class="catalog"><summary>Featured records · 14 Pakistan listings and 9 US labels</summary><p>Compare the product code with the package before opening a record. For Pakistan, type PK and the six digits including leading zeros. For the US, enter the first two NDC segments.</p><div id="codes"></div></details>
+<aside><b>For emergencies, contact local emergency services immediately.</b> Do not wait for a lookup. For personal questions, speak with a licensed professional.</aside>
+<footer>DawaLens &nbsp; / &nbsp; 600 additional DRAP snapshot rows · Browser-local edition · Not a clinical service or real-time catalogue.</footer>
+</main></body></html>

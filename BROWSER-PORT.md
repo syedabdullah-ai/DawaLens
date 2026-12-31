@@ -1,0 +1,7 @@
+# DawaLens public browser port
+
+Original HTML, CSS, 3D illustration, catalogue assets and Python rag.py/safety.py retained. The only hosting adaptation is the browser bridge: Pyodide runs the real Python catalogue on-device, Tesseract.js reads user-consented printed labels on-device (English), and quantized Xenova/whisper-base runs locally through Transformers.js. Local English system speech voices are used only when the browser reports localService. User photos, audio, search messages and transcripts are not posted to a server; first-use runtime/model resources download from jsDelivr and Hugging Face. Availability and inference quality depend on browser and device. The original Windows FastAPI app remains on main.
+
+Catalogues are archived source metadata, not real-time or clinical verification, no diagnosis, treatment, dosing or substitutions. The browser output adapter removes medical indications and unsafe free-form generation; only existing whole-name candidates and exact codes are shown. Always compare original official sources and confirm recognized text manually. Do not provide patient or personal details. No clinical accuracy claim.
+
+Dependencies: Pyodide v0.28.0, Tesseract.js v6.0.1 (English traineddata), Transformers.js v3.8.1 and Xenova/whisper-base revision 6e0b766 (Apache-2.0). The separate healthcheck.html runs fixed synthetic/public-reference tests only; it is not a replacement for the full original interface.

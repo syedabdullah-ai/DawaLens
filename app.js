@@ -1,22 +1,211 @@
-(()=>{'use strict';
-const el=id=>document.getElementById(id),term=el('term'),result=el('result');
-let locale='en',current='',photoOpen=false;
-const words={en:{eyebrow:'EDUCATIONAL PROTOTYPE / FICTIONAL RECORDS',intro:'Explore exact-code matching, ambiguous names and a label-reading workflow. This public showcase uses fictional examples, not real medicines. It never gives medical advice.',searchLabel:'Sample name or exact demonstration code',find:'Search',clear:'Clear',hint:'Use the example names or codes below only. Do not enter personal information, real medication details or medical questions.',tryLabel:'Try a sample:',modeTitle:'Portfolio edition',modeText:'The original Windows app has a local FastAPI catalogue, optional OCR and voice. This online version runs entirely in your browser with three fictional sample records. No camera, microphone, uploads, third-party APIs or clinical information.',photoBtn:'Inspect a fictional sample label',photoHint:'Illustrated label review · No real OCR or uploads',replayExplain:'This is a synthetic illustration. Replay the stored text, inspect the exact demo code, then choose Confirm. No OCR model is running online.',replay:'Replay sample text',reviewLabel:'Confirm a printed code',photoSearch:'Confirm & open record',removePhoto:'Close sample',catalogTitle:'Sample catalogue · 3 fictional records',catalogDesc:'Names may produce multiple candidates. A unique exact code identifies only the matching fictional record.',localTitle:'Explore the real implementation.',localDesc:'The GitHub source contains the Windows FastAPI server, local catalogue retrieval, Urdu name glossary, local image OCR and optional speech components. The local models and operating-system requirements are not included in this public demo.',emergency:'For emergencies, contact local emergency services immediately.',disclaimer:'Do not wait for a lookup. For personal questions, speak with a licensed professional. This is not a medicine identification or advice service.'},
-ur:{eyebrow:'تعلیمی نمونہ / فرضی ریکارڈ',intro:'کوڈ ملانے، ایک جیسے نام اور لیبل کے جائزے کا تجربہ کریں۔ یہ آن لائن نمونہ فرضی ریکارڈ استعمال کرتا ہے اور طبی مشورہ نہیں دیتا۔',searchLabel:'نمونے کا نام یا فرضی کوڈ',find:'تلاش',clear:'صاف کریں',hint:'صرف دیے گئے فرضی نمونے استعمال کریں۔ ذاتی معلومات، اصلی دوا یا طبی سوال نہ لکھیں۔',tryLabel:'نمونہ آزمائیں:',modeTitle:'پورٹ فولیو نمونہ',modeText:'اصل ونڈوز ایپ میں مقامی FastAPI، OCR اور اختیاری آواز کی سہولت ہے۔ یہاں تین فرضی ریکارڈ ہیں۔ کیمرہ، مائیکروفون، اپ لوڈ یا طبی معلومات دستیاب نہیں۔',photoBtn:'فرضی لیبل دیکھیں',photoHint:'نمونہ لیبل کا جائزہ — اصل OCR یا اپ لوڈ نہیں',replayExplain:'یہ مصنوعی خاکہ ہے۔ پہلے محفوظ متن دکھائیں، کوڈ ملائیں، پھر تصدیق کریں۔ آن لائن OCR ماڈل کام نہیں کر رہا۔',replay:'نمونہ متن دکھائیں',reviewLabel:'فرضی کوڈ کی تصدیق کریں',photoSearch:'تصدیق کر کے ریکارڈ کھولیں',removePhoto:'نمونہ بند کریں',catalogTitle:'نمونہ فہرست — 3 فرضی ریکارڈ',catalogDesc:'ایک نام کے کئی ریکارڈ ہو سکتے ہیں۔ منفرد کوڈ صرف فرضی ریکارڈ کی شناخت کرتا ہے۔',localTitle:'اصل سافٹ ویئر دیکھیں۔',localDesc:'GitHub پر ونڈوز FastAPI، مقامی فہرست، اردو نام، OCR اور اختیاری آواز کا کوڈ موجود ہے۔ یہ سہولیات آن لائن نمونے میں شامل نہیں۔',emergency:'ہنگامی صورت میں فوراً مقامی ایمرجنسی سروس سے رابطہ کریں۔',disclaimer:'ذاتی طبی سوال کے لیے مستند معالج سے رجوع کریں۔ یہ دوا کی شناخت یا طبی مشورے کی سروس نہیں ہے۔'}};
-function add(tag,value,parent=result){const n=document.createElement(tag);n.textContent=value;parent.append(n);return n}
-function recordCard(r,choose){const card=add('article','');card.className='product';add('small','FICTIONAL SAMPLE RECORD',card);add('h3',r.name+' · '+r.variant,card);add('p',r.market,card);add('p','Code: '+r.code,card);add('p',r.source,card);if(choose){const b=add('button',locale==='ur'?'کوڈ کھولیں':'Open exact code',card);b.type='button';b.addEventListener('click',()=>search(r.code));}}
-function render(q){result.replaceChildren();const data=DawaDemo.lookup(q);const ur=locale==='ur';if(data.status==='unsupported'){add('h2',ur?'نمونہ نہیں ملا':'No supported sample');add('p',ur?'صرف فرضی نمونہ منتخب کریں۔ کوئی طبی معلومات فراہم نہیں کی جاتی۔':'Choose a listed fictional name or exact DEMO code. No real medicine, clinical or personal questions can be answered.');return}
-if(data.status==='candidates'){add('h2',ur?'ممکنہ فرضی ریکارڈ':'Compare possible sample records');add('p',ur?'نام کافی نہیں ہے۔ کوڈ کی تصدیق کریں۔':'A name alone does not establish identity. Select the exact fictional code.');data.records.forEach(r=>recordCard(r,true));return}
-add('h2',ur?'فرضی ریکارڈ مل گیا':'Exact sample record');add('p',ur?'یہ صرف فرضی کوڈ ہے، دوا نہیں۔':'This is an exact match to a fictional fixture, not a medicine or package verification.');recordCard(data.records[0],false)}
-function search(q){term.value=q;current=q;render(q)}
-el('search').addEventListener('submit',e=>{e.preventDefault();search(term.value)});
-el('clear').addEventListener('click',()=>{term.value='';current='';result.replaceChildren();term.focus()});
-document.querySelectorAll('[data-query]').forEach(b=>b.addEventListener('click',()=>search(b.dataset.query)));
-DawaDemo.records.forEach(r=>{const b=add('button',r.name+' · '+r.variant,el('codes'));b.type='button';add('b',r.code,b);b.addEventListener('click',()=>search(r.code))});
-el('choosePhoto').addEventListener('click',()=>{photoOpen=!photoOpen;el('photoPanel').hidden=!photoOpen;el('choosePhoto').setAttribute('aria-expanded',String(photoOpen));if(!photoOpen)resetPhoto()});
-function resetPhoto(){el('reviewPhoto').hidden=true;el('photoEntry').value='';el('photoStatus').textContent=''}
-el('replay').addEventListener('click',()=>{el('reviewPhoto').hidden=false;el('photoEntry').focus()});
-el('photoSearch').addEventListener('click',()=>{const code=el('photoEntry').value;if(code!=='DEMO-001'){el('photoStatus').textContent=locale==='ur'?'کوڈ نمونے سے نہیں ملتا۔':'The selected code does not match the printed sample. Review it again.';return}el('photoStatus').textContent=locale==='ur'?'نمونہ کوڈ درست ہے۔':'Fictional sample code confirmed.';search(code)});
-el('removePhoto').addEventListener('click',()=>{photoOpen=false;el('photoPanel').hidden=true;el('choosePhoto').setAttribute('aria-expanded','false');resetPhoto();el('choosePhoto').focus()});
-el('locale').addEventListener('click',()=>{locale=locale==='en'?'ur':'en';document.documentElement.lang=locale;document.documentElement.dir=locale==='ur'?'rtl':'ltr';const w=words[locale];Object.entries(w).forEach(([k,v])=>el(k).textContent=v);el('headline').replaceChildren(document.createTextNode(locale==='ur'?'لیبل کو غور سے ':'Look closer at '),document.createElement('br'));add('em',locale==='ur'?'دیکھیں۔':'the label.',el('headline'));el('locale').textContent=locale==='ur'?'English':'اردو';el('locale').setAttribute('aria-label',locale==='ur'?'Switch interface language to English':'Switch interface language to Urdu');term.placeholder=locale==='ur'?'سلور کائٹ یا DEMO-001':'Try Silver Kite or DEMO-001';if(current)render(current);});
-})();
+"use strict";
+const el = id => document.getElementById(id);
+const term=el("term"), result=el("result"), mic=el("mic"), player=el("player"), read=el("read");
+let epoch=0, pending, recording, timer, url, code, canPlay=false, canRecord=false;
+
+async function request(path){if(path==="/status")return DawaBrowser.status();throw Error("Unsupported browser operation");}
+function post(path,body,headers={}){
+ if(path==="/ask")return DawaBrowser.query(JSON.parse(body).text);
+ if(path==="/voice/transcribe")return DawaBrowser.transcribe(body,headers["X-Language"]||"auto",p=>{el("voice").textContent="Loading local speech model… "+p+"%"});
+ throw Error("Unsupported browser operation");
+}
+function stopAudio(){
+  window.speechSynthesis?.cancel();
+  player.pause(); player.removeAttribute("src"); player.load(); player.hidden=true;
+  if(url) URL.revokeObjectURL(url);
+  url=null;
+}
+function release(rec){
+  clearTimeout(timer);
+  if(rec) rec.stream.getTracks().forEach(track=>track.stop());
+  recording=null;
+  mic.textContent=canRecord?"Start recording":"Recording unavailable";
+}
+function reset(){
+  code=null;
+  window.clearPhoto?.();
+  epoch++;
+  DawaBrowser.cancelVoice();
+  pending?.abort();
+  if(recording?.state==="recording") recording.stop();
+  release(recording);
+  stopAudio();
+  result.replaceChildren(); result.className="";
+  read.hidden=true; read.disabled=false; mic.disabled=!canRecord;
+  el("cancel").hidden=true; el("voice").textContent="";
+}
+function line(tag,text){
+  const node=document.createElement(tag); node.textContent=text; result.append(node); return node;
+}
+function failure(error){
+  return error.name==="AbortError"?"Request timed out. Try text lookup.":error instanceof TypeError?"Local service unavailable. Check the local server.":error.message;
+}
+function render(data){
+  result.replaceChildren();
+  if(data.category==="EMERGENCY") result.className="urgent";
+  const ur=document.documentElement?.lang==="ur";
+  const pk=data.label?.country==="PK";
+  const headings=ur?
+    {EMERGENCY:"فوری مدد لیں",NAME_ONLY:"ملتے ہوئے ریکارڈ",INDEX_ONLY:"صرف نام دستیاب ہے",IDENTITY:pk?"پاکستانی قیمت فہرست":"امریکی لیبل"}:
+    {EMERGENCY:"Seek urgent help",NAME_ONLY:"Matching product records",INDEX_ONLY:"Name only",IDENTITY:pk?"Pakistan · DRAP price listing":"US label identity"};
+  line("h2",headings[data.category]||(ur?"ریکارڈ دستیاب نہیں":"No supported record"));
+  if(!ur || data.label) line("p",data.answer).dir="ltr";
+  else line("p",({EMERGENCY:"فوری طور پر مقامی ایمرجنسی سروس سے رابطہ کریں۔ انتظار نہ کریں۔",NAME_ONLY:"نام کے مطابق ریکارڈ درج ہیں۔ پیکٹ پر مکمل نام، طاقت اور کوڈ ملائیں۔ یہ خوراک کی ہدایات نہیں ہیں۔"})[data.category]||"مصدقہ ریکارڈ دستیاب نہیں۔ ذاتی طبی سوال کے لیے مستند معالج سے رجوع کریں۔ ہنگامی صورت میں فوری مدد لیں۔");
+  if(ur && data.manufacturer_summary){
+    line("p",data.records[0].name==="Valam"?"کمپنی کے مطابق ویلم بلند فشارِ خون کے لیے ہے۔ ویلم ایچ میں ایک اضافی جزو ہے۔ پیکٹ پر نام اور طاقت ملائیں۔":"یہ تین اجزا والی الگ دوا ہے۔ پیکٹ پر پورا نام اور طاقت ملائیں۔");
+  }
+  if(data.english_term) line("p",(ur?"انگریزی نام":"English search term")+" · "+data.english_term);
+  if(data.records || data.listings){
+    for(const p of [...(data.records||[]),...(data.listings||[])]){
+      const card=line("article","");
+      card.className="product";
+      card.dir="ltr";
+      const add=(tag,text)=>{
+        const node=document.createElement(tag);
+        node.textContent=text;
+        card.append(node);
+        return node;
+      };
+      const local=p.country==="PK";
+      if(p.source_type==="manufacturer"){
+        add("small","PAKISTAN  /  CCL PHARMACEUTICALS");
+        add("h3",p.name+" · "+p.form);
+        add("p",p.ingredient);
+        add("p","Pack "+p.pack+" · Leaflet revision date unconfirmed");
+        const ref=add("a","CCL product leaflet (PDF) ↗");
+        ref.href=p.source; ref.target="_blank"; ref.rel="noopener noreferrer";
+        continue;
+      }
+      add("small",local?"PAKISTAN  /  DRAP":"UNITED STATES  /  DAILYMED");
+      add("h3",p.name);
+      if(p.ingredient) add("p",p.ingredient+" · "+p.form);
+      add("p",local?p.manufacturer+" · "+p.pack:p.packager);
+      add("p",local?"Price effective "+p.effective:"Updated "+p.updated+" · v"+p.version);
+      if(p.ingredient){
+        const open=add("button",p.code+"  →");
+        open.onclick=()=>{term.value=p.code; search();};
+      }else add("strong",p.code);
+      const link=add("a",local?"DRAP price listing ↗":"DailyMed label ↗");
+      link.href=p.source;link.target="_blank";link.rel="noopener noreferrer";
+    }
+  }else if(data.matches){
+    for(const isPK of [true,false]){
+      const group=data.matches.filter(c=>c.startsWith("PK ")===isPK);
+      if(!group.length) continue;
+      line("p",isPK?(ur?"پاکستانی رجسٹریشن":"Pakistan · registration"):(ur?"امریکی کوڈ":"US · product NDC"));
+      for(const match of group){
+        const button=line("button",match);
+        button.dir="ltr";
+        button.onclick=()=>{term.value=match; search();};
+      }
+    }
+  }
+  if(["INDEX_ONLY","UNSUPPORTED"].includes(data.category)){
+    line("p",ur?"ہجے اور پیکٹ کا کوڈ دیکھیں۔ سرکاری فہرست خود کھولیں۔":"Check the spelling or scan the pack. Search the official directories manually. Your text is not sent to them.");
+    for(const [name,href] of [["DRAP ↗","https://e.dra.gov.pk/public/price"],["DailyMed ↗","https://dailymed.nlm.nih.gov/dailymed/"]]){
+      const link=line("a",name); link.href=href;link.target="_blank";link.rel="noopener noreferrer";
+    }
+  }
+  if(data.label){
+    const p=data.label;
+    if(pk){
+      line("p",(ur?"صنعت کار":"Manufacturer")+" · "+p.manufacturer+" · "+p.pack);
+      line("p",(ur?"قیمت کے اطلاق کی تاریخ":"Price effective from")+" · "+p.effective);
+      line("p",ur?"یہ قیمت کی فہرست ہے۔ موجودہ رجسٹریشن کی تصدیق نہیں ہے۔":"This price listing does not confirm current registration. Match the registration number on the source page.");
+    }else{
+      line("p",(ur?"پیک کرنے والا":"Packager")+" · "+p.packager+" — "+p.updated+" · v"+p.version);
+    }
+    line("p",ur?"طاقت شناخت کے لیے ہے، خوراک کی ہدایت نہیں۔":"Strength identifies this formulation. It is not a dosing instruction.");
+    const source=line("a",(pk?"DRAP":"DailyMed")+(ur?" · بیرونی حوالہ ↗":" · View external source ↗"));
+    source.href=p.source; source.target="_blank"; source.rel="noopener noreferrer";
+    code=p.code; canPlay=Boolean(DawaBrowser.localVoice());read.hidden=!canPlay;
+    if(!canPlay) line("p","On-device English audio unavailable in this browser.");
+  }
+}
+async function search(){
+  reset();
+  const id=epoch;
+  if(!term.value.trim()) return term.focus();
+  result.textContent="Searching local records…";
+  try{
+    const data=await post("/ask",JSON.stringify({text:term.value.trim()}));
+    if(id===epoch) render(data);
+  }catch(error){if(id===epoch) result.textContent=failure(error);}
+}
+el("search").onsubmit=e=>{e.preventDefault();search();};
+term.oninput=reset;
+el("clear").onclick=()=>{reset();term.value="";term.focus();};
+document.querySelectorAll(".chips button").forEach(button=>button.onclick=()=>{term.value=button.textContent;search();});
+read.onclick=async()=>{
+  const id=epoch;stopAudio();
+  try{
+    const data=await DawaBrowser.query(code);
+    if(id!==epoch||data.status!=="ANSWERED"||!data.label)return;
+    DawaBrowser.speak("Recorded product name: "+data.label.name+". Compare the printed code and source.");
+  }catch(error){if(id===epoch)line("p","No on-device English voice available. Use the text above.");}
+};
+if(window.speechSynthesis)window.speechSynthesis.addEventListener("voiceschanged",()=>{canPlay=Boolean(DawaBrowser.localVoice());if(code){read.hidden=!canPlay}});
+el("cancel").onclick=reset;
+mic.onclick=async()=>{
+  if(recording){recording.stop();release(recording);mic.disabled=true;return;}
+  reset();
+  const id=epoch, language=el("language").value;
+  term.value="";
+  mic.disabled=true; el("cancel").hidden=false;
+  let stream;
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({audio:true});
+    if(id!==epoch){stream.getTracks().forEach(t=>t.stop());return;}
+    const mime=["audio/webm","audio/ogg","audio/mp4"].find(t=>MediaRecorder.isTypeSupported(t));
+    if(!mime) throw new Error("Unsupported browser format");
+    const rec=new MediaRecorder(stream,{mimeType:mime}), chunks=[];
+    recording=rec;
+    rec.ondataavailable=e=>chunks.push(e.data);
+    rec.onstop=async()=>{
+      if(id!==epoch) return;
+      release(rec); mic.disabled=true;
+      el("voice").textContent="Transcribing locally…";
+      try{
+        const data=await post("/voice/transcribe",new Blob(chunks,{type:mime}),{"Content-Type":mime,"X-Voice-Consent":"yes","X-Language":language});
+        if(id!==epoch) return;
+        term.value=data.text;
+        el("voice").textContent="Check spelling and type product codes manually before searching.";
+        if(data.english_term){
+          el("voice").textContent+=(document.documentElement.lang==="ur"?" انگریزی نام: ":" English name: ")+data.english_term;
+        }
+        if(data.alert){term.value="";render({category:"EMERGENCY",answer:data.alert});}
+        term.focus();
+      }catch(error){if(id===epoch) el("voice").textContent=failure(error);}
+      finally{if(id===epoch){mic.disabled=false;el("cancel").hidden=true;}}
+    };
+    rec.onerror=()=>{if(id===epoch){reset();el("voice").textContent="Recording failed.";}};
+    rec.start();mic.disabled=false;mic.textContent="Stop recording";
+    el("voice").textContent="Recording locally…";
+    timer=setTimeout(()=>{if(recording===rec) mic.click();},15000);
+  }catch(error){
+    stream?.getTracks().forEach(t=>t.stop());
+    if(id===epoch){reset();el("voice").textContent="Microphone denied or unavailable. Use text.";}
+  }
+};
+document.querySelector("details").ontoggle=e=>{if(!e.target.open&&!el("cancel").hidden) reset();};
+window.onpagehide=()=>{reset();term.value="";};
+Promise.resolve().then(()=>request("/status")).then(data=>{
+  el("service").textContent="Browser-local library ready";
+  if(data.titles){
+    window.productTitles=data.titles;
+    const names=el("catalogNames");
+    for(const title of new Set([...data.library.map(p=>p.name),...data.titles])){
+      const option=document.createElement("option");
+      option.value=title;
+      names.append(option);
+    }
+  }
+  if(data.library){
+    if(window.displayLibrary) window.displayLibrary(data.library);
+    else window.addEventListener("DOMContentLoaded",()=>window.displayLibrary(data.library),{once:true});
+  }
+  canPlay=data.speak;
+  canRecord=Boolean(data.transcribe&&navigator.mediaDevices?.getUserMedia&&window.MediaRecorder);
+  mic.disabled=!canRecord;
+  if(!canRecord) mic.textContent="On-device recording unavailable";
+}).catch(()=>{el("service").textContent="Catalogue loading unavailable";mic.textContent="Recording unavailable";});
