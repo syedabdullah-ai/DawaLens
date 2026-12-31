@@ -1,0 +1,35 @@
+const assert=require("node:assert/strict");
+const elements={};
+global.el=id=>elements[id]??=( {value:"",hidden:false,focus(){},addEventListener(){},replaceChildren(){this.buttons=[]},append(x){this.buttons.push(x)}} );
+global.window={catalogItems:[{name:"Silver Kite",code:"PK 000000"}]};
+global.document={documentElement:{lang:"en"},createElement:()=>({})};
+global.term=el("term");
+global.reset=()=>window.clearPhoto();
+let submitted=0, requests=0;
+global.search=()=>{submitted++;reset();};
+global.createImageBitmap=async()=>({width:40,height:40,close(){}});
+el("photoPreview").getContext=()=>({fillRect(){},drawImage(){},getImageData(){return {data:new Uint8Array(6400)}}});
+global.fetch=async(path,opts)=>{
+  requests++;
+  assert.equal(path,"/photo/read");
+  assert.equal(opts.body.length,1600);
+  assert.equal(opts.headers["X-Photo-Consent"],"yes");
+  return {ok:true,json:async()=>({text:"Silver Kite"})};
+};
+require("../frontend/photo.js");
+(async()=>{
+  el("photoFile").files=[{type:"image/png",size:100}];
+  await el("photoFile").onchange();
+  assert.equal(requests,0);
+  await el("scanPhoto").onclick();
+  assert.equal(requests,1);
+  assert.equal(submitted,0);
+  el("photoChoices").buttons[0].onclick();
+  assert.equal(submitted,0);
+  el("photoSearch").onclick();
+  assert.equal(term.value,"Silver Kite");
+  assert.equal(submitted,1);
+  assert.equal(el("photoText").value,"");
+  assert.equal(el("photoPreview").width,0);
+  console.log("Photo preview, consent, review and clear passed");
+})();
