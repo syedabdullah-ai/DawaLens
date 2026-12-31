@@ -202,6 +202,10 @@ with checks:
             else:st.warning("Voice inference ran; transcription differed. Manual confirmation remains necessary.")
         except Exception as error:
             st.warning("Voice test could not complete at "+stage+" ("+type(error).__name__+"). No voice accuracy claim.")
+            if isinstance(error,TypeError):
+                # This diagnostic uses only fixed synthetic data; avoid any paths or credentials.
+                msg=str(error)
+                if "/" not in msg and "\\\\" not in msg and len(msg)<180:st.caption("Synthetic diagnostic: "+msg)
             if stage in ("model load","speech inference"):
                 st.audio(buf.getvalue(),format="audio/wav");st.caption("Actual synthetic English speech synthesis completed; transcription is not verified.")
 st.caption("DawaLens · Educational private prototype. No clinical assessment, automatic treatment guidance, or permanent storage by the app.")
