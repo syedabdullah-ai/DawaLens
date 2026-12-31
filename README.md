@@ -2,9 +2,6 @@
 
 Educational Pakistan and US product identity browser. No clinical assessment, patient workflows, personal recommendations, dosage guidance or automatic translation. For an emergency, contact local emergency services immediately.
 
-## Public portfolio showcase
-
-[Open the free GitHub Pages demo](https://syedabdullah-ai.github.io/DawaLens/). This is a browser-only educational demonstration using three **fictional** label records, exact-code and name matching, Urdu interface guidance and a simulated label-review replay. It does not process medication information, patient data, photographs or audio and does not run live OCR, speech models or medical advice. The original local Windows implementation below remains separate and unchanged.
 
 ## Local use
 
