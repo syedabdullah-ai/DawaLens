@@ -183,17 +183,25 @@ with checks:
             else:st.warning("OCR ran; expected text did not fully match.")
         except Exception:st.warning("OCR test could not run on the current server.")
     if st.button("Run real speech test (synthetic)",key="dl_test_speech"):
+        stage="speech synthesis"
         try:
             with st.spinner("Actual CPU synthesis and Whisper inference; initial model download may take time."):
                 p=subprocess.run(["espeak-ng","-v","en","-s","140","--stdout","Silver Kite"],capture_output=True,timeout=12,check=True)
+                stage="audio conversion"
                 # ffmpeg pipe WAV length can be unbounded; use raw PCM and a correct wave header instead.
                 r=subprocess.run(["ffmpeg","-nostdin","-loglevel","error","-i","pipe:0","-ac","1","-ar","16000","-f","s16le","pipe:1"],input=p.stdout,capture_output=True,timeout=12,check=True)
                 import wave
                 buf=io.BytesIO()
                 with wave.open(buf,"wb") as w:w.setnchannels(1);w.setsampwidth(2);w.setframerate(16000);w.writeframes(r.stdout)
-                heard=core.transcribe(buf.getvalue(),load_whisper(),"en")
+                stage="model load"
+                model=load_whisper()
+                stage="speech inference"
+                heard=core.transcribe(buf.getvalue(),model,"en")
             st.audio(buf.getvalue(),format="audio/wav");st.code(heard)
             if " ".join(heard.lower().strip(".!?").split())=="silver kite":st.success("Actual synthetic speech round trip matched.")
             else:st.warning("Voice inference ran; transcription differed. Manual confirmation remains necessary.")
-        except Exception:st.warning("Voice test could not complete. Free server resources or model download may be unavailable.")
+        except Exception as error:
+            st.warning("Voice test could not complete at "+stage+" ("+type(error).__name__+"). No voice accuracy claim.")
+            if stage in ("model load","speech inference"):
+                st.audio(buf.getvalue(),format="audio/wav");st.caption("Actual synthetic English speech synthesis completed; transcription is not verified.")
 st.caption("DawaLens · Educational private prototype. No clinical assessment, automatic treatment guidance, or permanent storage by the app.")
