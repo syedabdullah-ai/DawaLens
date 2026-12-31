@@ -10,8 +10,8 @@ from safety import emergency, URGENT_TEXT, REFUSE
 
 MAX_PHOTO=5*1024*1024
 MAX_AUDIO=2*1024*1024
-MODEL_ID="Systran/faster-whisper-tiny"
-MODEL_REV="d90ca5fe260221311c53c58e660288d3deb8d356"
+MODEL_ID="Systran/faster-whisper-base"
+MODEL_REV="ebe41f70d5b6dfa9166e2c581c45c9c0cfc57b66"
 _lock=threading.Lock()
 FIELDS=("code","country","name","ingredient","form","packager","manufacturer","pack","effective","updated","version","revision","source_type","source")
 def approved_source(source):
@@ -81,7 +81,7 @@ def transcribe(data,model,language):
         samples=np.frombuffer(f.readframes(f.getnframes()),dtype="<i2").astype("float32")/32768.0
     if not samples.size:raise ValueError("Empty recording")
     with _lock:
-        segments,_=model.transcribe(samples,language=None if language=="auto" else language,task="transcribe",beam_size=1,condition_on_previous_text=False,temperature=0.0,vad_filter=False)
+        segments,_=model.transcribe(samples,language=None if language=="auto" else language,task="transcribe",beam_size=3,initial_prompt="Transcribe verbatim. Keep distinct words and numbers separate." if language=="en" else None,condition_on_previous_text=False,temperature=0.0,vad_filter=False)
         text=" ".join(s.text.strip() for s in segments).strip()[:500]
     return text
 def speak_label(record):

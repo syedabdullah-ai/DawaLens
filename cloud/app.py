@@ -130,7 +130,7 @@ with scan:
         st.info("Photo input stays disabled until consent is checked.")
 with voice:
     st.subheader(t("Transcribe a short label","مختصر نام کی آواز لکھیں"))
-    st.caption("Actual multilingual Whisper tiny (CPU int8) runs in the private server. Do not record people or health information. Record only a printed product name or code, up to 15 seconds. Transcription may be wrong; review it before searching. No automatic medical translation.")
+    st.caption("Actual multilingual Whisper base (CPU int8) runs in the private server. Do not record people or health information. Record only a printed product name or code, up to 15 seconds. Transcription may be wrong; review it before searching. No automatic medical translation.")
     consent=st.checkbox("I consent to private cloud processing of a short, non-personal label recording.",key="consent_voice")
     @st.cache_resource(show_spinner=False)
     def load_whisper():
