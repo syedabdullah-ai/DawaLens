@@ -6,6 +6,10 @@ import cloud_core as core
 
 ROOT=Path(__file__).resolve().parents[1]
 st.set_page_config(page_title="DawaLens · Private catalogue",page_icon=str(ROOT/"frontend/logo.svg"),layout="wide")
+# User changed the deployment direction; never allow temporary access keys to unlock this retired app.
+st.title("DawaLens")
+st.info("This private cloud branch is paused. The original Windows project remains available in the GitHub repository.")
+st.stop()
 st.markdown("""<style>
 :root{--ink:#103b40;--mint:#a6f1d0} .stApp{background:#f3f6f3;color:var(--ink)}
 [data-testid="stMainBlockContainer"]{max-width:1100px;padding-top:2.4rem}
