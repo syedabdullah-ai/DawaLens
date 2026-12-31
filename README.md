@@ -3,6 +3,10 @@
 Educational Pakistan and US product identity browser. No clinical assessment, patient workflows, personal recommendations, dosage guidance or automatic translation. For an emergency, contact local emergency services immediately.
 
 
+## Live browser edition
+
+[Open DawaLens](https://syedabdullah-ai.github.io/DawaLens/) — public, no login. The original interface and archived catalogue run locally in your browser, with English label OCR and optional on-device Whisper transcription. First-time model downloads may take a moment. Microphone access and local English speech playback depend on browser/device support. Review transcripts and product codes before searching; never enter personal or clinical details. The browser deployment is maintained on the [gh-pages branch](https://github.com/syedabdullah-ai/DawaLens/tree/gh-pages); the original Windows implementation below remains unchanged.
+
 ## Local use
 
 For a fresh Windows checkout with Python 3.12, create a virtual environment from the project root. The core dependency list supports text search, Windows OCR and API tests. Voice is optional.
