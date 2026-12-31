@@ -66,8 +66,8 @@ def ocr_image(data):
 def validate_audio(data):
     if not data or len(data)>MAX_AUDIO:raise ValueError("Audio must be ≤2 MB.")
     with wave.open(io.BytesIO(data),"rb") as f:
-        if f.getcomptype()!="NONE" or f.getnchannels()!=1 or not 8000<=f.getframerate()<=48000 or f.getsampwidth()!=2 or f.getnframes()/f.getframerate()>15.5:
-            raise ValueError("Record up to 15 seconds of mono PCM audio.")
+        if f.getcomptype()!="NONE" or f.getnchannels()!=1 or f.getframerate()!=16000 or f.getsampwidth()!=2 or f.getnframes()/f.getframerate()>15.5:
+            raise ValueError("Record up to 15 seconds of 16 kHz mono PCM audio.")
     return data
 def make_model():
     from faster_whisper import WhisperModel
@@ -75,8 +75,13 @@ def make_model():
 def transcribe(data,model,language):
     validate_audio(data)
     if language not in ("auto","ur","en"):raise ValueError("Unsupported language")
+    # Streamlit records 16kHz mono PCM; use the supported ndarray input so PyAV is not needed.
+    import numpy as np
+    with wave.open(io.BytesIO(data),"rb") as f:
+        samples=np.frombuffer(f.readframes(f.getnframes()),dtype="<i2").astype("float32")/32768.0
+    if not samples.size:raise ValueError("Empty recording")
     with _lock:
-        segments,_=model.transcribe(io.BytesIO(data),language=None if language=="auto" else language,task="transcribe",beam_size=1,condition_on_previous_text=False,temperature=0.0,vad_filter=False)
+        segments,_=model.transcribe(samples,language=None if language=="auto" else language,task="transcribe",beam_size=1,condition_on_previous_text=False,temperature=0.0,vad_filter=False)
         text=" ".join(s.text.strip() for s in segments).strip()[:500]
     return text
 def speak_label(record):
